@@ -115,7 +115,7 @@ const GamesPage = () => {
                   value={searchText}
                   onChange={(event) => setSearchText(event.target.value)}
                 />
-                <Icon name="search" size={27} color="#363547" />
+                <Icon name="search" size={27} color="#61D9BA" />
               </label>
               <div className={s.filters}>
                 <label className={s.filterLabel}>
