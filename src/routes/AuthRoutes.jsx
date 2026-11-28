@@ -1,5 +1,6 @@
 import Login from '../auth/pages/Login'
 import { Register } from '../auth/pages/Register'
+import ResetPassword from '../auth/pages/ResetPassword'
 
 const authRoutes = [
   {
@@ -9,6 +10,10 @@ const authRoutes = [
   {
     path: '/register',
     element: <Register />
+  },
+  {
+    path: '/reset-password',
+    element: <ResetPassword />
   }
 ]
 

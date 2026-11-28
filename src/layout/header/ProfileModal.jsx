@@ -4,17 +4,18 @@ import { createPortal } from "react-dom"
 import pencilModalIcon from "@/assets/pencil_modal_icon.png"
 import Input from "@/shared/forms/Input"
 import { Icon } from "@/shared/icones/Icon"
-import { updateUser, uploadProfilePicture } from "@/services/usersService"
+import { requestPasswordReset, updateUser, uploadProfilePicture } from "@/services/usersService"
 import s from "./ProfileModal.module.scss"
 
 const cx = cn.bind(s)
 const MAX_FILE_SIZE = 10 * 1024 * 1024
+const MAX_STORAGE_BYTES = 50 * 1024 * 1024
+const BYTES_PER_MB = 1024 * 1024
 const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"]
 
 const getInitialFormState = (user) => ({
   username: user?.username ?? "",
   email: user?.email ?? "",
-  password: "",
 })
 
 const getInitials = (username = "") => {
@@ -52,6 +53,16 @@ const formatDateTime = (value) => {
   return date.toLocaleString()
 }
 
+const formatStorageUsage = (value) => {
+  if (value === null || value === undefined || value === "") {
+    return "Not available"
+  }
+
+  const usageInMb = Number(value) / BYTES_PER_MB
+  const limitInMb = MAX_STORAGE_BYTES / BYTES_PER_MB
+  return `${usageInMb.toFixed(2)} / ${limitInMb.toFixed(2)} MB`
+}
+
 const getApiErrorMessage = (error) => {
   const detail = error.response?.data?.detail
 
@@ -72,16 +83,19 @@ export const ProfileModal = ({ user, isLoading, errorMessage, onUserUpdated }) =
   const [submitError, setSubmitError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [hasSaved, setHasSaved] = useState(false)
+  const [isRequestingPasswordReset, setIsRequestingPasswordReset] = useState(false)
+  const [passwordResetMessage, setPasswordResetMessage] = useState("")
+  const [passwordResetError, setPasswordResetError] = useState("")
   const [profileFile, setProfileFile] = useState(null)
   const [profilePreviewUrl, setProfilePreviewUrl] = useState("")
   const [hasValidProfileImage, setHasValidProfileImage] = useState(false)
   const initials = getInitials(user?.username ?? "")
   const infoItems = [
     { label: "User ID", value: formatValue(user?.id) },
-    { label: "Storage Usage", value: formatValue(user?.storage_usage) },
+    { label: "Storage Usage", value: formatStorageUsage(user?.storage_usage) },
     { label: "Hours Played", value: formatValue(user?.hours_played) },
-    { label: "Created At", value: formatDateTime(user?.created_at) },
-    { label: "Updated At", value: formatDateTime(user?.updated_at) },
+    { label: "Member Since", value: formatDateTime(user?.created_at) },
+    // { label: "Updated At", value: formatDateTime(user?.updated_at) },
   ]
 
   useEffect(() => {
@@ -169,6 +183,24 @@ export const ProfileModal = ({ user, isLoading, errorMessage, onUserUpdated }) =
     setSubmitError("")
     setIsSubmitting(false)
     setProfileFile(null)
+    setPasswordResetMessage("")
+    setPasswordResetError("")
+  }
+
+  const handleRequestPasswordReset = async () => {
+    setIsRequestingPasswordReset(true)
+    setPasswordResetMessage("")
+    setPasswordResetError("")
+    try {
+      await requestPasswordReset()
+      setPasswordResetMessage(`A password change link was sent to ${user?.email}.`)
+    } catch (error) {
+      setPasswordResetError(
+        error.response?.data?.detail ?? "It was not possible to send the password change email."
+      )
+    } finally {
+      setIsRequestingPasswordReset(false)
+    }
   }
 
   const handleSubmit = async () => {
@@ -178,7 +210,6 @@ export const ProfileModal = ({ user, isLoading, errorMessage, onUserUpdated }) =
 
     const nextUsername = formData.username.trim()
     const nextEmail = formData.email.trim()
-    const nextPassword = formData.password.trim()
     const payload = {}
 
     if (nextUsername && nextUsername !== user.username) {
@@ -187,10 +218,6 @@ export const ProfileModal = ({ user, isLoading, errorMessage, onUserUpdated }) =
 
     if (nextEmail && nextEmail !== user.email) {
       payload.email = nextEmail
-    }
-
-    if (nextPassword) {
-      payload.password = nextPassword
     }
 
     if (Object.keys(payload).length === 0 && !profileFile) {
@@ -359,21 +386,30 @@ export const ProfileModal = ({ user, isLoading, errorMessage, onUserUpdated }) =
                           theme="ipt-second"
                           hasIcon={true}
                           nameIcon="mail"
-                          className="col-12 col-xl-7"
-                        />
-                        <Input
-                          label="Password"
-                          placeholder="Enter a new password"
-                          type="password"
-                          name="password"
-                          value={formData.password}
-                          handleChange={handleChange}
-                          theme="ipt-second"
-                          hasIcon={true}
-                          nameIcon="keyRound"
-                          className="col-12 col-xl-5"
+                          className="col-12"
                         />
                       </div>
+
+                      <section className={s.passwordReset} aria-labelledby="password-reset-title">
+                        <div>
+                          <h4 id="password-reset-title">Password</h4>
+                          <p>We will send a private, one-time password change link to your current email address.</p>
+                        </div>
+                        <button
+                          type="button"
+                          className={cx("btn", "btn-primary-green", s.passwordResetButton)}
+                          onClick={handleRequestPasswordReset}
+                          disabled={isRequestingPasswordReset || isSubmitting || !user}
+                        >
+                          {isRequestingPasswordReset ? "Sending..." : "Email me a password link"}
+                        </button>
+                        {passwordResetMessage && (
+                          <p className={s.passwordResetSuccess} role="status">{passwordResetMessage}</p>
+                        )}
+                        {passwordResetError && (
+                          <p className={s.passwordResetError} role="alert">{passwordResetError}</p>
+                        )}
+                      </section>
 
                       <div className={cx("row", "g-3", s.infoGrid)}>
                         {infoItems.map((item) => (
