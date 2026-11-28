@@ -38,6 +38,16 @@ export const updateUser = async (payload) => {
   return normalizeUser(response.data)
 }
 
+export const confirmPasswordReset = async (token, password) => {
+  const response = await authApi.post("/users/password-reset/confirm", { token, password })
+  return response.data
+}
+
+export const requestPasswordReset = async () => {
+  const response = await api.post("/users/password-reset/request")
+  return response.data
+}
+
 export const uploadProfilePicture = async (file) => {
   const formData = new FormData()
   formData.append("file", file)
