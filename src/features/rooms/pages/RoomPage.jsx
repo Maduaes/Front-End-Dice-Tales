@@ -1388,6 +1388,7 @@ const RoomPage = () => {
             userId: data.user_id,
             avatarUrl: roomUserProfilesRef.current[String(data.user_id)] ?? data.profilepic_image_url ?? null,
             isOwn: Number(data.user_id) === Number(currentUser?.id),
+            isDiceRoll,
           },
         ])
       } catch (error) {
@@ -3276,7 +3277,7 @@ const RoomPage = () => {
                   chatMessageOther: !message.isOwn,
                 })}
               >
-                {!message.isOwn && <span className={s.chatAvatar} aria-hidden="true">{message.avatarUrl && <img src={message.avatarUrl} alt="" />}</span>}
+                {(!message.isOwn || message.isDiceRoll) && <span className={s.chatAvatar} aria-hidden="true">{message.avatarUrl && <img src={message.avatarUrl} alt="" />}</span>}
                 <p className={cx('chatBubble', {
                   chatBubbleOwn: message.isOwn,
                   chatBubbleOther: !message.isOwn,
