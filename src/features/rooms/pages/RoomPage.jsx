@@ -3277,13 +3277,14 @@ const RoomPage = () => {
                   chatMessageOther: !message.isOwn,
                 })}
               >
-                {(!message.isOwn || message.isDiceRoll) && <span className={s.chatAvatar} aria-hidden="true">{message.avatarUrl && <img src={message.avatarUrl} alt="" />}</span>}
+                {!message.isOwn && <span className={s.chatAvatar} aria-hidden="true">{message.avatarUrl && <img src={message.avatarUrl} alt="" />}</span>}
                 <p className={cx('chatBubble', {
                   chatBubbleOwn: message.isOwn,
                   chatBubbleOther: !message.isOwn,
                 })}>
                   {message.text}
                 </p>
+                {message.isOwn && message.isDiceRoll && <span className={s.chatAvatar} aria-hidden="true">{message.avatarUrl && <img src={message.avatarUrl} alt="" />}</span>}
               </article>
             ))}
             <div ref={messagesEndRef} />
