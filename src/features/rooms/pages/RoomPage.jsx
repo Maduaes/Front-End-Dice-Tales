@@ -1093,6 +1093,7 @@ const RoomPage = () => {
 
     const socket = new WebSocket(buildWebSocketUrl(room.code))
     websocketRef.current = socket
+    roomUserProfilesRef.current = {}
     setChatStatus('connecting')
 
     socket.addEventListener('open', () => {
@@ -1110,6 +1111,18 @@ const RoomPage = () => {
 
         if (data.event === 'player.join') {
           roomUserProfilesRef.current[String(data.user_id)] = data.profilepic_image_url || null
+          return
+        }
+
+        if (data.event === 'room.players') {
+          roomUserProfilesRef.current = Object.fromEntries(
+            (data.players || []).map((player) => [String(player.user_id), player.profilepic_image_url || null]),
+          )
+          return
+        }
+
+        if (data.event === 'player.leave') {
+          delete roomUserProfilesRef.current[String(data.user_id)]
           return
         }
 
