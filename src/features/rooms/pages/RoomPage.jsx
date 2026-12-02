@@ -288,6 +288,11 @@ const icons = {
       <path d="M12.828 4.813L18.172 7.188M15.769 18.153L19.23 9.847M5.687 14.074L13.312 18.926M9.772 5.579L5.228 11.42M13 4C13 5.10457 12.1046 6 11 6C9.89543 6 9 5.10457 9 4C9 2.89543 9.89543 2 11 2C12.1046 2 13 2.89543 13 4ZM17 20C17 21.1046 16.1046 22 15 22C13.8954 22 13 21.1046 13 20C13 18.8954 13.8954 18 15 18C16.1046 18 17 18.8954 17 20ZM22 8C22 9.10457 21.1046 10 20 10C18.8954 10 18 9.10457 18 8C18 6.89543 18.8954 6 20 6C21.1046 6 22 6.89543 22 8ZM6 13C6 14.1046 5.10457 15 4 15C2.89543 15 2 14.1046 2 13C2 11.8954 2.89543 11 4 11C5.10457 11 6 11.8954 6 13Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#DCD4FA"/>
     </svg>
   ),
+  upload: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 3V15M7 8L12 3L17 8M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+    </svg>
+  )
 }
 
 const IconButton = ({ label, icon, className = '', onClick, pressed }) => (
@@ -3720,7 +3725,7 @@ const RoomPage = () => {
                 <input type="search" placeholder="Search..." aria-label="Pesquisar imagens" value={tokenSearch} onChange={(event) => setTokenSearch(event.target.value)} />
               </label>
               <button className={s.tokenUploadButton} type="button" aria-label="Enviar imagem" title="Enviar imagem" disabled={tokenUploadLoading} onClick={() => tokenFileInputRef.current?.click()}>
-                {tokenUploadLoading ? <span className={s.uploadSpinner} /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v2a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM7 11h10l1.5 8h-13L7 11ZM5 21h14"/></svg>}
+                {tokenUploadLoading ? <span className={s.uploadSpinner} /> : icons.upload}
               </button>
               <input ref={tokenFileInputRef} className={s.visuallyHidden} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleTokenUpload} />
             </div>
